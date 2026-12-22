@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Plans</h1>{{if can $ "supervisor"}}<a class="button" href="/plans/new">Calculate a plan</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Last known month</th><th>State</th><th class="num">Months ahead</th><th>Calculated</th><th>Released</th><th>Note</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/plans/{{.ID}}">{{.Base.Text}}</a></td><td>{{badge .StatusKind .StatusText}}{{if .Hindsight}} {{badge "warn" "in hindsight"}}{{end}}</td><td class="num">{{.Horizon}}</td><td>{{datetime .CountedAt}}</td><td>{{if .ReleasedBy}}{{datetime .ReleasedAt}} by {{.ReleasedBy}}{{else}}–{{end}}</td><td>{{.Note}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No plans yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">In hindsight: calculated more than two months after the last known month. Such a plan is good for trying the methods, but its accuracy does not show how well you plan.</p>
+{{end}}

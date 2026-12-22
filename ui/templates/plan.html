@@ -1,0 +1,20 @@
+{{define "content"}}{{$p := .D}}
+<div class="page-head"><h1>Plan from {{$p.Base.Text}} {{badge $p.StatusKind $p.StatusText}}{{if $p.InUse}} {{badge "good" "in use"}}{{end}}{{if $p.Hindsight}} {{badge "warn" "in hindsight"}}{{end}}</h1><div class="actions"><a class="button ghost" href="{{$p.Export}}">Export CSV</a><button class="ghost" type="button" data-print>Print</button></div></div>
+{{if $p.Stale}}<p class="notice">Sales, events or products have changed since this draft was calculated.</p>{{end}}
+{{if $p.Draft}}<div class="actions spaced no-print">
+{{if can $ "operator"}}<form method="post" action="/plans/{{$p.ID}}/recalculate">{{csrf $}}<button class="ghost" type="submit">Calculate again</button></form>{{end}}
+{{if can $ "supervisor"}}<form method="post" action="/plans/{{$p.ID}}/release" data-confirm="Release this plan? It cannot be changed afterwards.">{{csrf $}}<button type="submit">Release the plan</button></form>
+<form method="post" action="/plans/{{$p.ID}}/delete" data-confirm="Delete this draft with its overrides?">{{csrf $}}<button class="danger" type="submit">Delete the draft</button></form>{{end}}</div>{{end}}
+<form class="filters" method="get" action="/plans/{{$p.ID}}">{{input $p.F "q" "Product" "search"}}{{choose $p.F "family" "Family" $p.Families}}{{choose $p.F "region" "Region" $p.Regions}}{{checkbox $p.F "problems" "Only those to look at"}}<button type="submit">Show</button><a class="button ghost" href="/plans/{{$p.ID}}">Clear</a></form>
+<section class="card"><h2>Forecast in money</h2>{{$p.Chart}}</section>
+{{template "totals" $p}}
+<h2>Products and regions <span class="hint">{{$p.Problems}} to look at</span></h2>
+<div class="table-wrap"><table class="tight"><thead><tr><th>Product</th><th>Region</th><th>Unit</th>{{range $p.Ahead}}<th class="num">{{.Text}}</th>{{end}}<th class="num">{{$p.Horizon}} months</th><th class="num">Against the {{$p.Horizon}} months before</th><th class="num">Error in the test</th><th>Method</th><th></th></tr></thead>
+<tbody>{{range $r := $p.Rows}}<tr><td class="name"><a href="/plans/{{$p.ID}}/lines/{{$r.ID}}">{{$r.Product.Label}}</a></td><td>{{$r.Region.Code}}</td><td>{{$r.Product.Unit}}</td>
+{{range $i, $m := $p.Ahead}}<td class="num">{{num (index $r.Final $i)}}</td>{{end}}
+<td class="num"><strong>{{num $r.Sum}}</strong></td><td class="num">{{if $r.Before}}{{pct $r.Growth}}{{else}}–{{end}}</td><td class="num">{{if and $r.Tested (not $r.Best.Empty)}}{{pct $r.Best.WAPE}}{{else}}–{{end}}</td><td>{{$r.Model.Text}}{{if $r.ByHand}} {{badge "info" "chosen"}}{{end}}</td><td>{{if $r.Overrides}}{{badge "info" (print (len $r.Overrides) " by hand")}} {{end}}{{if $r.Problem}}{{badge "warn" $r.Problem}}{{end}}</td></tr>
+{{else}}<tr><td colspan="12" class="empty">No forecasts found.</td></tr>{{end}}</tbody></table></div>
+{{pager $p.Pager}}
+<p class="hint">Error in the test = WAPE: sum of the absolute errors ÷ sum of the sales × 100, when the last {{$p.Tests}} months are forecast {{$p.Lag}} months ahead.{{if $p.Note}} Note of this plan: {{$p.Note}}{{end}}</p>
+{{template "history" $p.History}}
+{{end}}

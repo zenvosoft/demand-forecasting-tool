@@ -1,0 +1,16 @@
+{{define "history"}}
+<section class="card no-print">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "totals"}}
+<div class="table-wrap"><table class="tight"><thead><tr><th>Month</th>{{range .Totals}}<th class="num">{{.Month.Text}}</th>{{end}}<th class="num">Sum</th></tr></thead><tbody>
+<tr><th>Forecast</th>{{range .Totals}}<td class="num">{{printf "%.0f" .Value}}</td>{{end}}<td class="num"><strong>{{printf "%.0f" .Sum.Value}}</strong></td></tr>
+<tr><th>One year earlier</th>{{range .Totals}}<td class="num">{{printf "%.0f" .Before}}</td>{{end}}<td class="num">{{printf "%.0f" .Sum.Before}}</td></tr>
+<tr><th>Change</th>{{range .Totals}}<td class="num">{{if .Before}}{{pct .Growth}}{{else}}–{{end}}</td>{{end}}<td class="num">{{if .Sum.Before}}{{pct .Sum.Growth}}{{else}}–{{end}}</td></tr>
+</tbody></table></div>
+<p class="hint">In money: quantity × price of the product, so that products with different units can be added up.</p>
+{{end}}

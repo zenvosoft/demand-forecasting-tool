@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="card"><h1>Planning rules</h1>
+<form method="post" action="/settings">{{csrf $}}{{formerror .D}}
+<div class="form-grid">
+{{input .D "lag" "Lead time in months" "number" "required" "min=1" "max=12"}}
+{{input .D "tests" "Months in the test" "number" "required" "min=3" "max=24"}}
+{{input .D "window" "Months of the moving average" "number" "required" "min=2" "max=12"}}
+{{input .D "horizon" "Months to forecast" "number" "required" "min=1" "max=24"}}
+{{input .D "limit" "Look at forecasts with an error above, percent" "number" "required" "min=1" "max=1000" "step=any"}}
+</div>
+<ul class="hint"><li>Lead time: how long before a month its forecast must be fixed, because production or purchasing needs the time. Methods are tested and accuracy is measured at this distance.</li>
+<li>Months in the test: 6 is usual. More months give a steadier choice but need a longer history. Holt-Winters needs 24 months before the test starts.</li></ul>
+{{if can $ "supervisor"}}<button type="submit">Save</button>{{end}}</form></section>
+{{end}}

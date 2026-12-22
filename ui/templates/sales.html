@@ -1,0 +1,9 @@
+{{define "content"}}{{$g := .D}}
+<div class="page-head"><h1>Sales history</h1><div class="actions"><a class="button ghost" href="/sales/export.csv">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/sales/import">Import sales</a>{{end}}</div></div>
+<form class="filters" method="get" action="/sales">{{input $g.F "q" "Product" "search"}}{{choose $g.F "family" "Family" $g.Families}}{{choose $g.F "region" "Region" $g.Regions}}{{input $g.F "to" "12 months up to" "month"}}<button type="submit">Show</button><a class="button ghost" href="/sales">Clear</a></form>
+{{if $g.Months}}<div class="table-wrap"><table class="tight"><thead><tr><th>Product</th><th>Region</th>{{range $g.Months}}<th class="num">{{.Text}}</th>{{end}}<th class="num">Sum</th><th class="num">Against year before</th></tr></thead>
+<tbody>{{range $g.Rows}}<tr><td class="name"><a href="/series/{{.Product.ID}}/{{.Region.ID}}">{{.Product.Label}}</a></td><td>{{.Region.Code}}</td>{{range .Months}}<td class="num">{{if .Loaded}}{{num .Sold}}{{if .Sale.Corrected}}<span class="mark" title="corrected for the forecast">*</span>{{end}}{{else}}<span class="gap" title="no line">–</span>{{end}}</td>{{end}}<td class="num"><strong>{{num .Sum}}</strong></td><td class="num">{{if .Before}}{{pct .Growth}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="16" class="empty">No sales found.</td></tr>{{end}}</tbody></table></div>
+{{pager $g.Pager}}<p class="hint">Quantities in the unit of the product. – means that there is no line for the month; the forecast counts it as 0. * marks a month that is corrected for the forecast.</p>
+{{else}}<section class="card"><p class="empty">No sales yet.</p></section>{{end}}
+{{end}}

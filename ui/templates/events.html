@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Events</h1>{{if can $ "operator"}}<a class="button" href="/events/new">Add event</a>{{end}}</div>
+<p class="hint">Promotions, price changes, listings and delistings. A past event is taken out of the history, a future one is put on the forecast.</p>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Product</th><th>Region</th><th>From</th><th>To</th><th class="num">Change of demand</th><th></th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Name}}</td><td>{{.Product.Label}}</td><td>{{.Region}}</td><td>{{.From.Text}}</td><td>{{.To.Text}}</td><td class="num">{{printf "%+.1f" .Percent}}%</td><td>{{badge "muted" .When}}</td>
+<td>{{if can $ "operator"}}<div class="actions"><a class="button ghost small" href="/events/{{.ID}}/edit">Edit</a><form method="post" action="/events/{{.ID}}/delete" data-confirm="Delete this event?">{{csrf $}}<button class="ghost small" type="submit">Delete</button></form></div>{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No events yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

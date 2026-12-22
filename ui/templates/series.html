@@ -1,0 +1,19 @@
+{{define "content"}}{{$s := .D}}
+<div class="page-head"><h1>{{$s.Product.Label}}, {{$s.Region.Name}}</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/events/new?product={{$s.Product.ID}}&amp;region={{$s.Region.ID}}">Add event</a>{{end}}<a class="button ghost" href="/sales">Back</a></div></div>
+{{if $s.From.ID}}<p class="notice">Before its first own sales, {{num $s.Product.Share}}% of the history of {{$s.From.Label}} stands in for this product.</p>{{end}}
+<section class="card"><h2>Sales in {{$s.Product.Unit}}</h2>{{$s.Chart}}</section>
+{{if can $ "operator"}}<div class="grid two">
+<section class="card"><h2>Correct a month for the forecast</h2><p class="hint">After an empty shelf, a one-time order or a wrong delivery. Enter what normal demand would have been. The real sales stay.</p>
+<form method="post" action="{{$s.Path}}/correct">{{csrf $}}<div class="form-grid"><div class="field"><label for="c-month">Month</label><input id="c-month" type="month" name="month" required></div><div class="field"><label for="clean">Normal quantity</label><input id="clean" type="number" name="clean" min="0" step="any" required></div><div class="field"><label for="reason">Reason</label><input id="reason" name="reason" maxlength="200" required></div></div><button type="submit">Correct</button></form></section>
+<section class="card"><h2>Enter or change sales</h2><p class="hint">For single months. Use the import for more.</p>
+<form method="post" action="{{$s.Path}}/sales">{{csrf $}}<div class="form-grid"><div class="field"><label for="s-month">Month</label><input id="s-month" type="month" name="month" required></div><div class="field"><label for="qty">Quantity sold</label><input id="qty" type="number" name="qty" min="0" step="any" required></div></div><button type="submit">Save</button></form></section></div>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Month</th><th class="num">Sold</th><th class="num">Events</th><th class="num">Used for the forecast</th><th>Remark</th><th></th></tr></thead>
+<tbody>{{range $s.Rows}}<tr><td>{{.Month.Text}}</td><td class="num">{{if .Loaded}}{{num .Sold}}{{else}}–{{end}}</td><td class="num">{{if .Uplift}}{{printf "%+.0f" .Uplift}}%{{end}}</td><td class="num">{{num .Clean}}</td>
+<td>{{if .Borrowed}}{{badge "info" "from the product before"}}{{else if .Sale.Corrected}}{{.Sale.Reason}}{{else if not .Loaded}}{{badge "warn" "no line, counts as 0"}}{{end}}</td>
+<td>{{if and .Sale.Corrected (can $ "operator")}}<form method="post" action="{{$s.Path}}/restore">{{csrf $}}<input type="hidden" name="month" value="{{.Month}}"><button class="ghost small" type="submit">Remove correction</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No sales in this region.</td></tr>{{end}}</tbody></table></div>
+{{pager $s.Pager}}
+<p class="hint">Used for the forecast = corrected quantity, or else sold ÷ (1 + events). Events of the same month are added up.</p>
+{{if $s.Events}}<h2>Events</h2><ul>{{range $s.Events}}<li>{{.Name}}, {{.From.Text}} to {{.To.Text}}, {{printf "%+.0f" .Percent}}%</li>{{end}}</ul>{{end}}
+{{template "history" $s.History}}
+{{end}}

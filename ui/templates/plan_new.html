@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="card narrow left"><h1>Calculate a plan</h1>
+<form method="post" action="/plans/new">{{csrf $}}{{formerror .D}}
+{{input .D "base" "Last month of sales to use" "month" "required"}}
+{{input .D "horizon" "Months to forecast" "number" "required" "min=1" "max=24"}}
+{{input .D "note" "Note" "text" "maxlength=300"}}
+<p class="hint">Every product in use is calculated for every region in use in which it has sales. This can take some seconds with thousands of combinations.</p>
+<div class="actions"><button type="submit">Calculate</button><a class="button ghost" href="/plans">Cancel</a></div></form></section>
+{{end}}

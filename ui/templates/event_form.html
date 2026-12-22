@@ -1,0 +1,15 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{choose .D.F "product_id" "Product" .D.Products "required"}}
+{{choose .D.F "region_id" "Region (empty = all)" .D.Regions}}
+{{input .D.F "from" "First month" "month" "required"}}
+{{input .D.F "to" "Last month" "month" "required"}}
+{{input .D.F "percent" "Change of demand in percent" "number" "required" "min=-95" "max=1000" "step=any"}}
+</div>
+<p class="hint">30 means 30% more than normal, -20 means 20% less. For a month that is over, enter what really happened, because the history is cleaned with this number.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

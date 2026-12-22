@@ -1,0 +1,18 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=40"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}
+{{input .D.F "family" "Family" "text" "maxlength=60"}}
+{{input .D.F "unit" "Unit" "text" "required" "maxlength=20"}}
+{{input .D.F "price" "Price per unit" "number" "required" "min=0.0001" "step=any"}}
+</div>
+<h2>New product without a history</h2><div class="form-grid">
+{{choose .D.F "from_id" "Product before it, or a similar one" .D.Products}}
+{{input .D.F "share" "Share of its sales in percent" "number" "min=0" "max=1000" "step=any"}}
+</div><p class="hint">For the months before the first own sales, this share of the other product's sales is used. Enter 100 for a successor that replaces it completely.</p>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

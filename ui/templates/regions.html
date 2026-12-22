@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Regions</h1>{{if can $ "supervisor"}}<a class="button" href="/regions/new">Add region</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th></th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{.Code}}</td><td><a href="/sales?region={{.ID}}">{{.Name}}</a></td><td>{{if .Active}}{{badge "good" "In use"}}{{else}}{{badge "muted" "Not in use"}}{{end}}</td><td>{{if can $ "supervisor"}}<a href="/regions/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No regions yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

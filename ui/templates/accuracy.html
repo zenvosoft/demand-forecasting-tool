@@ -1,0 +1,11 @@
+{{define "content"}}{{$a := .D}}
+<div class="page-head"><h1>Accuracy by {{$a.By}}</h1><a class="button ghost" href="{{$a.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/accuracy">{{choose $a.F "by" "Group by" $a.Groups "required"}}{{input $a.F "from" "Months from" "month"}}{{input $a.F "to" "to" "month"}}{{input $a.F "lag" "Months ahead" "number" "min=1" "max=24"}}<button type="submit">Show</button></form>
+{{if $a.Hindsight}}<p class="notice">Some of these plans were calculated in hindsight. Their numbers do not show how well you plan.</p>{{end}}
+<div class="table-wrap"><table class="tight"><thead><tr><th>{{$a.By}}</th><th class="num">Forecasts</th><th class="num">Sales in money</th><th class="num">Forecast in money</th><th class="num">WAPE</th><th class="num">Bias</th><th class="num">WAPE without changes by hand</th><th class="num">WAPE of the last known month</th><th class="num">Gain</th></tr></thead>
+<tbody>{{range $a.Rows}}<tr><td class="name">{{.Name}}</td>{{template "accuracy" .}}</tr>{{else}}<tr><td colspan="9" class="empty">No released plan covers a month with known sales in this period.</td></tr>{{end}}</tbody>
+{{if $a.Rows}}<tfoot><tr><th>All</th>{{template "accuracy" $a.Total}}</tr></tfoot>{{end}}</table></div>
+{{pager $a.Pager}}
+<p class="hint">Each month is compared with the released plan that was made {{$a.Lag}} months before it. WAPE = sum of |forecast − sales| ÷ sum of sales × 100, weighted with the price. Bias = sum of (forecast − sales) ÷ sum of sales × 100: above 0 planned too much, below 0 too little. Gain = WAPE of simply taking the last known month − WAPE of the plan, in points. Below 0 the simple guess was better. – means that nothing was sold, so that no percentage exists; such lines still count in the total.</p>
+{{end}}
+{{define "accuracy"}}<td class="num">{{.Final.N}}</td><td class="num">{{printf "%.0f" .Final.Sales}}</td><td class="num">{{printf "%.0f" .Final.Forecast}}</td><td class="num"><strong>{{if .Final.Sales}}{{pct .Final.WAPE}}{{else}}–{{end}}</strong></td><td class="num">{{if .Final.Sales}}{{pct .Final.Bias}}{{else}}–{{end}}</td><td class="num">{{if .Final.Sales}}{{pct .Computed.WAPE}}{{else}}–{{end}}</td><td class="num">{{if .Final.Sales}}{{pct .Naive.WAPE}}{{else}}–{{end}}</td><td class="num">{{if .Final.Sales}}{{printf "%+.1f" .Gain}}{{else}}–{{end}}</td>{{end}}

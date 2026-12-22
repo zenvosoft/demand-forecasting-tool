@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}" enctype="multipart/form-data">{{csrf $}}{{formerror .D.F}}
+<div class="field"><label for="file">CSV file (UTF-8)</label><input id="file" type="file" name="file" accept=".csv,text/csv"></div>
+{{textarea .D.F "data" "Or paste the lines here"}}
+<div class="actions"><button type="submit">Import</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+<section class="card"><h2>File format</h2><p>The first line names the columns in any order. Commas, semicolons and tabs work as separators.</p>
+<p><code class="wrap">{{.D.Columns}}</code></p><ul>{{range .D.Notes}}<li>{{.}}</li>{{end}}<li>If one line is wrong, nothing is imported.</li></ul></section>
+{{end}}

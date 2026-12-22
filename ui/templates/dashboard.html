@@ -1,0 +1,19 @@
+{{define "content"}}{{$o := .D}}{{$p := $o.Plan}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/sales/import">Import sales</a>{{end}}{{if $p.ID}}<a class="button" href="/plans/{{$p.ID}}">Plan in use</a>{{end}}</div></div>
+<div class="stats">
+  <div class="stat{{if $o.Behind}} warn{{end}}"><strong>{{$o.Last.Text}}</strong><span>newest sales month{{if $o.Behind}}, {{$o.Behind}} complete months are missing{{end}}</span></div>
+  <div class="stat"><strong>{{if $p.ID}}{{$p.Base.Text}}{{else}}–{{end}}</strong><span>{{if $p.ID}}last known month of the plan in use{{else}}no plan is released{{end}}</span></div>
+  <div class="stat"><strong>{{if $o.Accuracy.Total.Final.N}}{{pct $o.Accuracy.Total.Final.WAPE}}{{else}}–{{end}}</strong><span>forecast error (WAPE), last 6 months, {{$o.Accuracy.Lag}} months ahead</span></div>
+  <div class="stat"><strong>{{if $o.Accuracy.Total.Final.N}}{{pct $o.Accuracy.Total.Final.Bias}}{{else}}–{{end}}</strong><span>bias: above 0 means planned too much</span></div>
+  <div class="stat"><strong>{{$o.Products}} × {{$o.Regions}}</strong><span>products and regions in use</span></div>
+</div>
+{{if $o.Draft.ID}}<p class="notice">A draft on the basis of {{$o.Draft.Base.Text}} waits for its release. <a href="/plans/{{$o.Draft.ID}}">Open the draft</a></p>{{end}}
+{{if $p.ID}}<section class="card"><h2>Forecast in money</h2>{{$o.Chart}}</section>{{template "totals" $p}}
+<h2>Forecasts to look at</h2>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Region</th><th>Method</th><th class="num">Error in the test</th><th>Why</th></tr></thead><tbody>
+{{range $o.Problems}}<tr><td><a href="/plans/{{.PlanID}}/lines/{{.ID}}">{{.Product.Label}}</a></td><td>{{.Region.Name}}</td><td>{{.Model.Text}}</td><td class="num">{{if and .Tested (not .Best.Empty)}}{{pct .Best.WAPE}}{{else}}–{{end}}</td><td>{{badge "warn" .Problem}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">Nothing stands out.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">The ten with the largest error in money. The plan page lists all.</p>
+{{else if not $o.Last}}<section class="card"><h2>Start here</h2><ol><li>Add <a href="/regions">regions</a> and <a href="/products">products</a>.</li><li>Import the <a href="/sales">sales history</a> by month. Two years or more show the seasons.</li><li>Calculate a <a href="/plans">plan</a> and release it.</li></ol></section>
+{{else if can $ "supervisor"}}<p><a class="button" href="/plans/new">Calculate a plan</a></p>{{end}}
+{{end}}
